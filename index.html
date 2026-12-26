@@ -370,13 +370,27 @@ body.tight .card .opt:hover{background:#38332c}
 body.tight .card .opt .l{display:block;width:12px;height:auto;border:0;border-radius:0;background:none;color:#b9ad97;font-family:var(--sans);font-size:13px}
 body.tight .card .opt pre.code{padding:0;background:none;box-shadow:none}
 body.tight .card .opt .tx.mono{font-family:var(--mono);font-size:12.5px;line-height:1.45}
-body.tight .card .opt.pick{background:#2b3a46} body.tight .card .opt.pick .l{color:var(--sky)}
+body.tight .card .opt.pick{background:#4a4338} body.tight .card .opt.pick .l{color:var(--mustard)}
 body.tight .card .opt.ok{background:#1f4231} body.tight .card .opt.ok .l{color:#8fd6b0}
 body.tight .card .opt.bad{background:#5a2f20} body.tight .card .opt.bad .l{color:#f3a183}
 body.tight .card .opt.ok::after,body.tight .card .opt.bad::after{position:absolute;right:7px;top:5px;font:700 13px/1.4 var(--sans)}
 body.tight .card .opt.ok::after{content:"\2713";content:"\2713" / "right answer";color:#8fd6b0}
 body.tight .card .opt.bad::after{content:"\2715";content:"\2715" / "your pick, wrong";color:#f3a183}
 body.tight .card button:focus-visible{outline:3px solid var(--mustard);outline-offset:-1px}
+/* answered cards: one amber for right and wrong, dim text, only the right answer stays dark */
+body.tight .card.mastered{background:rgba(36,33,29,.95)}
+body.tight .card.answered{--dim:#3d2b06;--key:#140d00;background:#b98f3e;border-color:transparent;box-shadow:none}
+body.tight .card.answered:hover{border-color:var(--dim)}
+body.tight .card.answered.sel{outline-color:var(--key);box-shadow:0 0 0 5px rgba(20,13,0,.18)}
+body.tight .card.answered.sel::after{background:var(--key);color:#f3e2b8}
+body.tight .card.answered :is(.thead,.qn,.tv,.tb,.badge,.qtext,.opt,.opt .l,.opt .tx,pre.code,pre.code span){color:var(--dim)}
+body.tight .card.answered .tb:hover{background:rgba(20,13,0,.14)}
+body.tight .card.answered pre.code.ex{background:none}
+body.tight .card.answered .opt,body.tight .card.answered .opt:hover{background:none;cursor:default}
+body.tight .card.answered .opt.ok :is(.l,.tx,pre.code,pre.code span),body.tight .card.answered .opt.ok::after{color:var(--key)}
+body.tight .card.answered .opt.ok .tx{-webkit-text-stroke:.45px var(--key)}
+body.tight .card.answered .opt.bad::after{color:var(--dim)}
+body.tight .card.answered button:focus-visible{outline-color:var(--key)}
 @media (max-width:900px){
   body.tight .mast{padding:6px 14px 7px} body.tight .wrap{padding:12px 12px 40px}
   body.tight:not(.pclosed) .wrap{padding-bottom:52vh}
@@ -465,7 +479,7 @@ body.unsimple .mast,body.unsimple .bar{animation:sDown .28s ease both}
   <label class="rng" title="Card size"><svg class="i"><use href="#i-grid"/></svg><input type="range" id="czr" min="40" max="100" step="5" aria-label="Card size"><span class="v" id="czv"></span></label>
   <button class="ib" id="tight" title="Tight cards: less space, less scrolling" aria-label="Tight cards" aria-pressed="true"><svg class="i"><use href="#i-tight"/></svg></button>
   <button class="ib" id="practice" title="Practice mode: hide answers until you pick"><svg class="i"><use href="#i-eye"/></svg></button>
-  <button class="ib" id="reset" title="Reset progress"><svg class="i"><use href="#i-reset"/></svg></button>
+  <button class="ib" id="reset" title="Start over: clear answers, stars and wrong counts"><svg class="i"><use href="#i-reset"/></svg></button>
   <button class="ib" id="simple" title="Simple mode: only cards and panel (M)" aria-label="Simple mode" aria-pressed="false"><svg class="i"><use href="#i-focus"/></svg></button>
   <button class="ib" id="ptoggle" title="Toggle explanation panel"><svg class="i"><use href="#i-panel"/></svg></button>
 </nav>
@@ -723,7 +737,7 @@ const TAPES = ["rgba(224,169,46,.55)","rgba(111,159,200,.5)","rgba(63,127,95,.45
 const KEY = "tf004-weak-spots-v1";
 const byN = Object.fromEntries(QS.map(q => [q.n, q]));
 const L = i => String.fromCharCode(65 + i);
-let S = {mastered:{}, wrong:{}, panelOpen:true, practice:true, filter:"all", topic:"", sel:null, zoom:100, pzoom:100, tab:"explain", simple:false, tight:true};
+let S = {mastered:{}, wrong:{}, panelOpen:true, practice:true, filter:"all", topic:"", sel:null, zoom:100, pzoom:100, tab:"explain", simple:false, tight:true, answers:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const session = {};           // n -> {picked:[], done:bool, ok:bool, revealed:bool}
@@ -732,7 +746,8 @@ const need = q => q.type === "Choose 2" ? 2 : q.type === "Choose 3" ? 3 : 1;
 const tcls = t => ({"Single":"t-Single","True/False":"t-TF","Choose 2":"t-C2","Choose 3":"t-C3"})[t];
 const icon = (id, cls) => `<svg class="i${cls ? " " + cls : ""}"><use href="#i-${id}"/></svg>`;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const st = n => session[n] || (session[n] = {picked:[], done:false, ok:false, revealed:false});
+// S.answers keeps finished answers (n -> {p: picked letters, ok}) so they stay after a reload, until Reset or Try again
+const st = n => session[n] || (session[n] = S.answers[n] ? {picked:[...S.answers[n].p], done:true, ok:S.answers[n].ok, revealed:false} : {picked:[], done:false, ok:false, revealed:false});
 
 function hlLine(line, lang) {
   // tokenise strings and comments, escape everything
@@ -801,7 +816,7 @@ function theadHTML(q) {
   return `<div class="thead"><span class="qn">${q.n}</span><span class="tn">${esc(TSHORT[q.topic] || TOPICS[q.topic])}</span>${S.mastered[q.n] && !s.done ? `<span class="badge m" title="Mastered">${icon("star")}</span>` : ""}${w && !(s.done && !s.ok) ? `<span class="badge w" title="Times wrong">${icon("x")}${w}</span>` : ""}${end}</div>`;
 }
 function cardHTML(q, idx) {
-  if (S.tight) return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}" id="q${q.n}" data-n="${q.n}">
+  if (S.tight) return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}${st(q.n).done ? " answered" : ""}" id="q${q.n}" data-n="${q.n}">
     ${theadHTML(q)}
     <p class="qtext">${keep(esc(q.q))}</p>
     ${q.ex ? codeBox(q.ex, null, "ex") : ""}
@@ -1145,6 +1160,7 @@ function grade(n) {
   s.done = true;
   s.ok = s.picked.length === q.ans.length && q.ans.every(a => s.picked.includes(a));
   if (s.ok) S.mastered[n] = true; else { S.wrong[n] = (S.wrong[n] || 0) + 1; delete S.mastered[n]; }
+  S.answers[n] = {p: s.picked, ok: s.ok};
   save(); refreshOne(n);
 }
 document.addEventListener("click", e => {
@@ -1159,7 +1175,7 @@ document.addEventListener("click", e => {
     refreshOne(n); return;
   }
   if (t.dataset.check) return grade(+t.dataset.check);
-  if (t.dataset.retry) { const n = +t.dataset.retry; session[n] = {picked:[], done:false, ok:false, revealed:false}; return refreshOne(n); }
+  if (t.dataset.retry) { const n = +t.dataset.retry; delete session[n]; delete S.answers[n]; save(); return refreshOne(n); }
   if (t.dataset.reveal) { const n = +t.dataset.reveal; st(n).revealed = true; return refreshOne(n); }
   if (t.dataset.master) { const n = +t.dataset.master; if (S.mastered[n]) delete S.mastered[n]; else S.mastered[n] = true; save(); return refreshOne(n); }
   if (t.dataset.pl) return plAct(t);
@@ -1178,7 +1194,7 @@ document.addEventListener("click", e => {
   if (t.id === "tight") return setTight(!S.tight);
   if (t.id === "ssize") return sizePop(!document.getElementById("spop").classList.contains("open"));
   if (t.id === "ptoggle") { S.panelOpen = !S.panelOpen; save(); return renderBar(); }
-  if (t.id === "reset") { if (confirm("Reset mastered flags and wrong counts?")) { S.mastered = {}; S.wrong = {}; save(); renderAll(); } return; }
+  if (t.id === "reset") { if (confirm("Start over? This clears all your answers, stars and wrong counts.")) { S.mastered = {}; S.wrong = {}; S.answers = {}; for (const n in session) delete session[n]; save(); renderAll(); } return; }
   if (t.classList.contains("card")) select(+t.dataset.n);
 });
 function sizePop(open) {
