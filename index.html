@@ -1042,8 +1042,9 @@ function refreshOne(n) {
   if (S.sel === n) renderPanel();
   renderBar();
 }
-function select(n, scroll) {
-  const prev = S.sel; S.sel = n; S.panelOpen = true; save();
+// answering passes open = false: the side panel then stays as the reader left it
+function select(n, scroll, open = true) {
+  const prev = S.sel; S.sel = n; if (open) S.panelOpen = true; save();
   [prev, n].forEach(x => { const el = document.getElementById("q" + x); if (el) el.classList.toggle("sel", x === n); });
   renderBar(); renderPanel();
   if (scroll) { const el = document.getElementById("q" + n); if (el) el.scrollIntoView({behavior: "smooth", block: "center"}); }
@@ -1060,8 +1061,8 @@ document.addEventListener("click", e => {
   if (!t) return;
   if (t.matches(".opt[data-l]")) {
     const n = +t.dataset.n, q = byN[n], s = st(n), l = t.dataset.l;
-    if (s.done || s.revealed) { if (S.sel !== n) select(n); return; }
-    if (S.sel !== n) select(n);
+    if (s.done || s.revealed) { if (S.sel !== n) select(n, false, false); return; }
+    if (S.sel !== n) select(n, false, false);
     if (need(q) === 1) { s.picked = [l]; grade(n); return; }
     s.picked = s.picked.includes(l) ? s.picked.filter(x => x !== l) : (s.picked.length < need(q) ? [...s.picked, l] : s.picked);
     refreshOne(n); return;
