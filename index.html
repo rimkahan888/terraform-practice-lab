@@ -377,9 +377,10 @@ body.tight .card .opt.ok::after,body.tight .card .opt.bad::after{position:absolu
 body.tight .card .opt.ok::after{content:"\2713";content:"\2713" / "right answer";color:#8fd6b0}
 body.tight .card .opt.bad::after{content:"\2715";content:"\2715" / "your pick, wrong";color:#f3a183}
 body.tight .card button:focus-visible{outline:3px solid var(--mustard);outline-offset:-1px}
-/* answered cards: one amber for right and wrong, dim text, only the right answer stays dark */
+/* answered cards: amber when right, lighter amber when wrong; dim text, only the right answer stays dark */
 body.tight .card.mastered{background:rgba(36,33,29,.95)}
 body.tight .card.answered{--dim:#3d2b06;--key:#140d00;background:#b98f3e;border-color:transparent;box-shadow:none}
+body.tight .card.answered.missed{--dim:#5a4310;background:#efd28c}
 body.tight .card.answered:hover{border-color:var(--dim)}
 body.tight .card.answered.sel{outline-color:var(--key);box-shadow:0 0 0 5px rgba(20,13,0,.18)}
 body.tight .card.answered.sel::after{background:var(--key);color:#f3e2b8}
@@ -816,7 +817,7 @@ function theadHTML(q) {
   return `<div class="thead"><span class="qn">${q.n}</span><span class="tn">${esc(TSHORT[q.topic] || TOPICS[q.topic])}</span>${S.mastered[q.n] && !s.done ? `<span class="badge m" title="Mastered">${icon("star")}</span>` : ""}${w && !(s.done && !s.ok) ? `<span class="badge w" title="Times wrong">${icon("x")}${w}</span>` : ""}${end}</div>`;
 }
 function cardHTML(q, idx) {
-  if (S.tight) return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}${st(q.n).done ? " answered" : ""}" id="q${q.n}" data-n="${q.n}">
+  if (S.tight) return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}${st(q.n).done ? st(q.n).ok ? " answered" : " answered missed" : ""}" id="q${q.n}" data-n="${q.n}">
     ${theadHTML(q)}
     <p class="qtext">${keep(esc(q.q))}</p>
     ${q.ex ? codeBox(q.ex, null, "ex") : ""}
