@@ -10,20 +10,20 @@ An interactive, zero-dependency study and terminal-simulation dashboard for the 
 
 ### 1. Practice Grid & Explanation Panel
 ![Terraform 004 Practice Lab — Explain View](docs/screenshots/explain-view.png)
-*Card grid of 54 challenging Terraform 004 exam questions with topic filters, mastery tracking, card-size & panel-zoom sliders, and an inline explanation drawer showing the answer, reasoning, and why distractors are wrong.*
+*Card grid of 54 challenging Terraform 004 exam questions with topic filters, mastery tracking, card-size & panel-zoom sliders, and a side panel that explains each answer as one small picture: what comes in, what the step does, and what comes out for the right and the wrong options.*
 
 ### 2. Step-by-Step Terminal Simulator
 ![Terraform 004 Practice Lab — Simulate View](docs/screenshots/simulate-view.png)
-*Interactive `SIMULATE` tab walking through real Terraform CLI workflows (`init`, `plan`, `apply`, `state`, `console`, `import`, modules, workspaces, and secret handling) for every question.*
+*Playable `SIMULATE` tab: guess what happens next, then watch it, scene by scene, in real Terraform CLI workflows (`init`, `plan`, `apply`, `state`, `console`, `import`, modules, workspaces, and secret handling) for every question.*
 
 ---
 
 ## Key Features
 
 - **54 Scenario Questions across 9 Topics:** Filter by topic, *Not mastered*, or *Got wrong at least once*, with shuffle/order toggles and persistent `localStorage` progress.
-- **Explain & Simulate Tabs:** Switch seamlessly (`E` / `S` or arrow keys) between detailed conceptual explanations and step-by-step simulated CLI runs.
+- **Explain & Simulate Tabs:** Switch seamlessly (`E` / `S` or arrow keys) between a one-picture explanation (upstream, this step, downstream) and a simulated CLI run you can play.
 - **Practice & Simple Mode:** Hide answers until you pick (with a *Reveal* button), double-click any card to copy the question as plain text, or press `M` for distraction-free Simple Mode.
-- **Responsive Split Layout:** Half-width side panel on wide screens, half-height bottom sheet on mobile, with smooth persisted zoom sliders.
+- **Responsive Split Layout:** Half-width side panel on wide screens, half-height bottom sheet on mobile that grows once the answer is showing, with smooth persisted zoom sliders.
 - **Zero Dependencies & Safe:** Pure static HTML/CSS/JS with zero API keys, zero backend, and zero build step.
 
 ---
