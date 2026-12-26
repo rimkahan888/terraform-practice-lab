@@ -10,7 +10,7 @@ An interactive, zero-dependency study and terminal-simulation dashboard for the 
 
 ### 1. Practice Grid & Explanation Panel
 ![Terraform 004 Practice Lab — Explain View](docs/screenshots/explain-view.png)
-*Card grid of 54 challenging Terraform 004 exam questions with topic filters, mastery tracking, card-size & panel-zoom sliders, and a side panel that explains each answer as one small picture: what comes in, what the step does, and what comes out for the right and the wrong options.*
+*Card grid of 54 challenging Terraform 004 exam questions with topic filters, mastery tracking, card-size & panel-zoom sliders, and a side panel that explains each answer as one small picture: what comes in, what the step does, and what comes out for the right and the wrong options. Below the picture, each part gets a closer look: real config and output, what changed, and why each other option is wrong.*
 
 ### 2. Step-by-Step Terminal Simulator
 ![Terraform 004 Practice Lab — Simulate View](docs/screenshots/simulate-view.png)
