@@ -93,7 +93,7 @@ pre.code.ex{border-left:4px solid var(--mustard)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;background:rgba(236,227,207,.92);font-style:italic}
 
 /* panel */
-.panel{position:sticky;top:58px;max-height:calc(100vh - 74px);overflow:auto;background:rgba(236,227,207,.98);border-left:3px double var(--ink);box-shadow:0 10px 28px rgba(60,40,10,.2);padding:0 0 30px}
+.panel{position:sticky;top:calc(var(--bar,50px) + 8px);max-height:calc(100vh - var(--bar,50px) - 24px);overflow:auto;background:rgba(236,227,207,.98);border-left:3px double var(--ink);box-shadow:0 10px 28px rgba(60,40,10,.2);padding:0 0 30px}
 .ph{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;gap:10px;padding:12px 18px 10px;border-bottom:1px solid var(--ink)}
 .ph{padding:8px 14px 7px}
 .ph .qn{font-size:30px}
@@ -1019,6 +1019,9 @@ sel.innerHTML = `<option value="">All topics</option>` + Object.entries(TOPICS).
 sel.addEventListener("change", () => { S.topic = sel.value; save(); renderGrid(); });
 if (S.sel && !byN[S.sel]) S.sel = null;
 renderAll();
+// the side panel starts just below the toolbar, which wraps to two rows in narrower windows
+const barEl = document.querySelector(".bar");
+new ResizeObserver(() => document.documentElement.style.setProperty("--bar", barEl.offsetHeight + "px")).observe(barEl);
 
 // double-click a card to copy the question as plain text
 function qPlain(q) {
