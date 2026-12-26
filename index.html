@@ -335,6 +335,54 @@ body.zsm .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .ph .tools .rng{margin-right:6px;color:var(--ink2)}
 .ph .tools .rng input[type=range]{width:90px}
 
+@media (max-width:480px){.bar{gap:8px 6px} .bar .rng input{width:84px}}
+
+/* tight cards: same questions and answers, packed without gaps (layoutTight sets each card's row span) */
+body.tight .mast{margin-top:0;padding:7px 24px 8px}
+body.tight .mast .kick,body.tight .mast .stamp{display:none}
+body.tight .mast h1{margin:0;font-size:30px;line-height:1.1}
+body.tight .mast h1 .sub{font-size:.6em}
+body.tight .wrap{padding:14px 20px 40px}
+body.tight .grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));grid-auto-rows:calc(1px / var(--cz,1));gap:0 12px}
+body.tight.zsm .grid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+body.tight .card{transform:none;transition:none;padding:11px 16px 9px;border-radius:7px;box-shadow:0 2px 6px rgba(40,25,5,.22)}
+body.tight .card::before{display:none}
+body.tight .card:hover{transform:none;border-color:var(--muted);box-shadow:0 2px 6px rgba(40,25,5,.22)}
+body.tight .card.sel{outline-offset:1px;box-shadow:0 0 0 5px rgba(226,130,93,.3);z-index:1}
+body.tight .card.sel::after{bottom:-10px;font-size:10px;padding:2px 9px}
+.thead{display:flex;align-items:center;gap:9px;height:26px;font-family:var(--sans);font-size:13px;color:#b9ad97}
+.thead .qn{color:var(--ink);font-size:24px;line-height:1;letter-spacing:-.02em}
+.thead .tn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thead .badge{font-size:12px} .thead .badge svg.i{width:13px;height:13px}
+.thead .tv{display:inline-flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap}
+.thead .tv svg.i{width:14px;height:14px;stroke-width:3}
+.thead .tv.ok{color:#8fd6b0} .thead .tv.bad{color:#f3a183}
+.thead .tb{border:0;background:none;width:26px;height:26px;margin-right:-6px;display:grid;place-items:center;border-radius:6px;color:#b9ad97}
+.thead .tb:hover{background:#38332c;color:var(--ink)} .thead .tb svg.i{width:15px;height:15px}
+.thead .tc{border:0;border-radius:999px;background:var(--mustard);color:#1d1b18;font-weight:700;padding:0 12px;height:24px}
+body.tight .card .qtext{font-size:16px;line-height:1.4;margin:6px 0 6px;text-wrap:pretty}
+.qtext .nb,.opt .nb{white-space:nowrap}
+body.tight .card pre.code{font-size:12.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+body.tight .card pre.code.ex{margin:4px 0 8px;padding:8px 10px;border-left:0;box-shadow:none}
+body.tight .card .opts{gap:0;margin:0 -8px}
+body.tight .card .opt{position:relative;border:0;background:none;border-radius:5px;padding:4px 21px 4px 8px;min-height:30px;gap:10px;align-items:baseline;font-size:15px;line-height:1.38}
+body.tight .card .opt:hover{background:#38332c}
+body.tight .card .opt .l{display:block;width:12px;height:auto;border:0;border-radius:0;background:none;color:#b9ad97;font-family:var(--sans);font-size:13px}
+body.tight .card .opt pre.code{padding:0;background:none;box-shadow:none}
+body.tight .card .opt .tx.mono{font-family:var(--mono);font-size:12.5px;line-height:1.45}
+body.tight .card .opt.pick{background:#2b3a46} body.tight .card .opt.pick .l{color:var(--sky)}
+body.tight .card .opt.ok{background:#1f4231} body.tight .card .opt.ok .l{color:#8fd6b0}
+body.tight .card .opt.bad{background:#5a2f20} body.tight .card .opt.bad .l{color:#f3a183}
+body.tight .card .opt.ok::after,body.tight .card .opt.bad::after{position:absolute;right:7px;top:5px;font:700 13px/1.4 var(--sans)}
+body.tight .card .opt.ok::after{content:"\2713";content:"\2713" / "right answer";color:#8fd6b0}
+body.tight .card .opt.bad::after{content:"\2715";content:"\2715" / "your pick, wrong";color:#f3a183}
+body.tight .card button:focus-visible{outline:3px solid var(--mustard);outline-offset:-1px}
+@media (max-width:900px){
+  body.tight .mast{padding:6px 14px 7px} body.tight .wrap{padding:12px 12px 40px}
+  body.tight:not(.pclosed) .wrap{padding-bottom:52vh}
+  body.tight .card .opt{min-height:40px;padding-top:9px;padding-bottom:9px} body.tight .card .opt.ok::after,body.tight .card .opt.bad::after{top:10px}
+}
+
 /* simple mode: only the grid and the panel */
 body.simple .mast,body.simple .bar{display:none}
 body.simple .wrap{padding:14px 28px 40px 58px}
@@ -380,6 +428,7 @@ body.unsimple .mast,body.unsimple .bar{animation:sDown .28s ease both}
  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+ <symbol id="i-tight" viewBox="0 0 24 24"><path d="M3 3h5v8H3zM3 14h5v7H3zM10.5 3h4v5h-4zM10.5 11h4v10h-4zM17 3h4v11h-4zM17 17h4v4h-4z"/></symbol>
  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
@@ -414,6 +463,7 @@ body.unsimple .mast,body.unsimple .bar{animation:sDown .28s ease both}
     <button class="ib" id="order" title="Back to number order"><svg class="i"><use href="#i-sort"/></svg></button>
   </div>
   <label class="rng" title="Card size"><svg class="i"><use href="#i-grid"/></svg><input type="range" id="czr" min="40" max="100" step="5" aria-label="Card size"><span class="v" id="czv"></span></label>
+  <button class="ib" id="tight" title="Tight cards: less space, less scrolling" aria-label="Tight cards" aria-pressed="true"><svg class="i"><use href="#i-tight"/></svg></button>
   <button class="ib" id="practice" title="Practice mode: hide answers until you pick"><svg class="i"><use href="#i-eye"/></svg></button>
   <button class="ib" id="reset" title="Reset progress"><svg class="i"><use href="#i-reset"/></svg></button>
   <button class="ib" id="simple" title="Simple mode: only cards and panel (M)" aria-label="Simple mode" aria-pressed="false"><svg class="i"><use href="#i-focus"/></svg></button>
@@ -673,7 +723,7 @@ const TAPES = ["rgba(224,169,46,.55)","rgba(111,159,200,.5)","rgba(63,127,95,.45
 const KEY = "tf004-weak-spots-v1";
 const byN = Object.fromEntries(QS.map(q => [q.n, q]));
 const L = i => String.fromCharCode(65 + i);
-let S = {mastered:{}, wrong:{}, panelOpen:true, practice:true, filter:"all", topic:"", sel:null, zoom:100, pzoom:100, tab:"explain", simple:false};
+let S = {mastered:{}, wrong:{}, panelOpen:true, practice:true, filter:"all", topic:"", sel:null, zoom:100, pzoom:100, tab:"explain", simple:false, tight:true};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const session = {};           // n -> {picked:[], done:bool, ok:bool, revealed:bool}
@@ -722,8 +772,9 @@ function optHTML(q, i, where) {
   if (s.done || s.revealed) {
     if (q.ans.includes(letter)) cls += " ok"; else if (s.picked.includes(letter)) cls += " bad";
   } else if (s.picked.includes(letter)) cls += " pick";
-  const body = txt.includes("\n") ? codeBox(txt, "hcl") : esc(txt);
-  return `<li><button class="${cls}" data-n="${q.n}" data-l="${letter}" data-where="${where}"><span class="l">${letter}</span><span class="tx">${body}</span></button></li>`;
+  const body = txt.includes("\n") ? codeBox(txt, "hcl") : S.tight ? keep(esc(txt)).replace(/(\w[._])(?=\w)/g, "$1<wbr>") : esc(txt);
+  const mono = S.tight && !txt.includes("\n") && /[{}\[\]]|\w\(|= ?"/.test(txt) ? " mono" : "";
+  return `<li><button class="${cls}" data-n="${q.n}" data-l="${letter}" data-where="${where}"><span class="l">${letter}</span><span class="tx${mono}">${body}</span></button></li>`;
 }
 function footHTML(q, where) {
   const s = st(q.n), k = need(q);
@@ -737,7 +788,25 @@ function headHTML(q) {
     <div class="kicks"><span class="kicker">${icon(q.topic)}${TOPICS[q.topic]}</span><span class="type ${tcls(q.type)}">${q.type}</span></div>
     <div class="badges">${m ? `<span class="badge m" title="Mastered">${icon("star")}</span>` : ""}${w ? `<span class="badge w" title="Times wrong">${icon("x")}${w}</span>` : ""}</div>`;
 }
+// tight cards: number, topic and result share one line
+const TSHORT = {res: "Import & data", hcp: "HCP Terraform", vars: "Variables", backend: "Backends"};
+// names like us-west-2 and flags like -lock=false stay on one line
+const keep = h => h.replace(/(^|[\s(])(-\w[\w=-]*)|\w+(?:-\w+)+/g, (m, a, b) => b ? `${a}<span class="nb">${b}</span>` : `<span class="nb">${m}</span>`);
+function theadHTML(q) {
+  const s = st(q.n), k = need(q), w = S.wrong[q.n] || 0;
+  const end = s.done ? `<span class="tv ${s.ok ? "ok" : "bad"}">${icon(s.ok ? "check" : "x")}${s.ok ? "Right" : w > 1 ? `Wrong ${w}×` : "Wrong"}</span><button class="tb" data-retry="${q.n}" title="Try again" aria-label="Try again">${icon("retry")}</button>`
+    : k === 1 || s.revealed ? ""
+    : s.picked.length === k ? `<button class="tc" data-check="${q.n}">Check</button>`
+    : `<span class="tv">${s.picked.length ? `${s.picked.length} of ${k}` : `Pick ${k}`}</span>`;
+  return `<div class="thead"><span class="qn">${q.n}</span><span class="tn">${esc(TSHORT[q.topic] || TOPICS[q.topic])}</span>${S.mastered[q.n] && !s.done ? `<span class="badge m" title="Mastered">${icon("star")}</span>` : ""}${w && !(s.done && !s.ok) ? `<span class="badge w" title="Times wrong">${icon("x")}${w}</span>` : ""}${end}</div>`;
+}
 function cardHTML(q, idx) {
+  if (S.tight) return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}" id="q${q.n}" data-n="${q.n}">
+    ${theadHTML(q)}
+    <p class="qtext">${keep(esc(q.q))}</p>
+    ${q.ex ? codeBox(q.ex, null, "ex") : ""}
+    <ol class="opts">${q.opts.map((_, i) => optHTML(q, i, "card")).join("")}</ol>
+  </article>`;
   const tilt = ((q.n * 37) % 9 - 4) * 0.25, tape = ((q.n * 13) % 11 - 5);
   return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}" id="q${q.n}" data-n="${q.n}" style="--tilt:${tilt}deg;--tape:${tape}deg;--tapec:${TAPES[q.n % 4]}">
     <div class="chead">${headHTML(q)}</div>
@@ -756,6 +825,26 @@ function renderGrid() {
   const v = visible();
   document.getElementById("grid").innerHTML = v.length ? v.map(cardHTML).join("") : `<div class="empty">Nothing here. Every question in this filter is mastered.</div>`;
   document.getElementById("count").textContent = `${v.length} shown`;
+  layoutTight();
+}
+// tight cards: rows are 1 screen pixel high at any card size and each card spans its own height plus the gap, so the columns pack without holes
+const TGAP = 12;
+const fitCard = el => { const z = Math.min(100, Math.max(40, +S.zoom || 100)) / 100, v = `span ${Math.ceil((el.offsetHeight + TGAP) * z) + 1}`; if (el.style.gridRowEnd !== v) el.style.gridRowEnd = v; };
+const tightRO = new ResizeObserver(es => { if (S.tight) es.forEach(e => { if (e.target.isConnected) fitCard(e.target); }); });
+function layoutTight() {
+  tightRO.disconnect();
+  if (!S.tight) return;
+  const els = [...document.getElementById("grid").children];
+  els.forEach(fitCard); els.forEach(e => tightRO.observe(e));
+}
+function setTight(on) {
+  // keep the card at the top of the window where it is
+  const top = document.querySelector(".bar").getBoundingClientRect().bottom;
+  const el = scrollY > 0 && [...document.querySelectorAll(".card")].find(c => c.getBoundingClientRect().bottom > top + 40), y = el && el.getBoundingClientRect().top, id = el && el.id;
+  S.tight = on; save(); renderBar(); renderGrid();
+  if (id) scrollBy(0, document.getElementById(id).getBoundingClientRect().top - y);
+  const msg = on ? "Tight cards on" : "Tight cards off";
+  toast(msg); announce(msg);
 }
 function toolsHTML(q) {
   return `<div class="tools">
@@ -1031,6 +1120,8 @@ function renderBar() {
   const czr2 = document.getElementById("czr2"); if (czr2) { czr2.value = z; document.getElementById("czv2").textContent = z + "%"; }
   document.body.classList.toggle("simple", !!S.simple);
   const sb = document.getElementById("simple"); sb.classList.toggle("on", !!S.simple); sb.setAttribute("aria-pressed", String(!!S.simple));
+  document.body.classList.toggle("tight", !!S.tight);
+  const tb = document.getElementById("tight"); tb.classList.toggle("on", !!S.tight); tb.setAttribute("aria-pressed", String(!!S.tight));
   if (!S.simple) sizePop(false);
   document.getElementById("topic").value = S.topic;
   document.getElementById("issueMeta").textContent = `${QS.length} questions · ${Object.keys(TOPICS).length} topics`;
@@ -1038,7 +1129,7 @@ function renderBar() {
 function renderAll() { renderBar(); renderGrid(); renderPanel(); }
 function refreshOne(n) {
   const q = byN[n], el = document.getElementById("q" + n);
-  if (el) { const tmp = document.createElement("div"); tmp.innerHTML = cardHTML(q); el.replaceWith(tmp.firstElementChild); }
+  if (el) { const tmp = document.createElement("div"); tmp.innerHTML = cardHTML(q); const c = tmp.firstElementChild; el.replaceWith(c); if (S.tight) { tightRO.unobserve(el); fitCard(c); tightRO.observe(c); } }
   if (S.sel === n) renderPanel();
   renderBar();
 }
@@ -1084,6 +1175,7 @@ document.addEventListener("click", e => {
   if (t.id === "order") { order = QS.map(q => q.n); return renderGrid(); }
   if (t.id === "practice") { S.practice = !S.practice; save(); renderBar(); return renderPanel(); }
   if (t.id === "simple" || t.id === "sexit") return setSimple(!S.simple);
+  if (t.id === "tight") return setTight(!S.tight);
   if (t.id === "ssize") return sizePop(!document.getElementById("spop").classList.contains("open"));
   if (t.id === "ptoggle") { S.panelOpen = !S.panelOpen; save(); return renderBar(); }
   if (t.id === "reset") { if (confirm("Reset mastered flags and wrong counts?")) { S.mastered = {}; S.wrong = {}; save(); renderAll(); } return; }
@@ -1202,7 +1294,7 @@ document.addEventListener("dblclick", e => {
 
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.id === "czr" || t.id === "czr2") { S.zoom = +t.value; save(); renderBar(); }
+  if (t.id === "czr" || t.id === "czr2") { S.zoom = +t.value; save(); renderBar(); layoutTight(); }
   else if (t.dataset && t.dataset.pzr) { S.pzoom = +t.value; t.nextElementSibling.textContent = t.value + "%"; save(); renderBar(); }
 });
 </script>
