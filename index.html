@@ -482,12 +482,13 @@ body.unsimple .mast,body.unsimple .bar{animation:sDown .28s ease both}
   <button class="ib" id="practice" title="Practice mode: hide answers until you pick"><svg class="i"><use href="#i-eye"/></svg></button>
   <button class="ib" id="reset" title="Start over: clear answers, stars and wrong counts"><svg class="i"><use href="#i-reset"/></svg></button>
   <button class="ib" id="simple" title="Simple mode: only cards and panel (M)" aria-label="Simple mode" aria-pressed="false"><svg class="i"><use href="#i-focus"/></svg></button>
-  <button class="ib" id="ptoggle" title="Toggle explanation panel"><svg class="i"><use href="#i-panel"/></svg></button>
+  <button class="ib" id="ptoggle" title="Show or hide the explanation" aria-label="Explanation panel" aria-pressed="false"><svg class="i"><use href="#i-panel"/></svg></button>
 </nav>
 
 <div class="sfloat" id="sfloat" role="group" aria-label="Simple mode controls">
   <button class="fb" id="sexit" title="Exit simple mode (M)" aria-label="Exit simple mode"><svg class="i"><use href="#i-unfocus"/></svg></button>
   <button class="fb" id="ssize" title="Card size" aria-label="Card size" aria-expanded="false" aria-controls="spop"><svg class="i"><use href="#i-grid"/></svg></button>
+  <button class="fb" id="spanel" title="Show or hide the explanation" aria-label="Explanation panel" aria-pressed="false"><svg class="i"><use href="#i-panel"/></svg></button>
   <div class="spop" id="spop"><label class="rng" title="Card size"><input type="range" id="czr2" min="40" max="100" step="5" aria-label="Card size"><span class="v" id="czv2"></span></label></div>
 </div>
 
@@ -1125,7 +1126,7 @@ function renderBar() {
   document.getElementById("ptxt").textContent = `${m}/${QS.length}`;
   document.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === S.filter));
   document.getElementById("practice").classList.toggle("on", S.practice);
-  document.getElementById("ptoggle").classList.toggle("on", S.panelOpen);
+  ["ptoggle", "spanel"].forEach(id => { const b = document.getElementById(id); b.classList.toggle("on", S.panelOpen); b.setAttribute("aria-pressed", String(S.panelOpen)); });
   document.body.classList.toggle("pclosed", !S.panelOpen);
   const z = Math.min(100, Math.max(40, +S.zoom || 100));
   document.body.style.setProperty("--cz", z / 100);
@@ -1149,28 +1150,21 @@ function refreshOne(n) {
   if (S.sel === n) renderPanel();
   renderBar();
 }
-// answering passes open = false: the side panel then stays as the reader left it
+// clicking or answering a card passes open = false: the side panel then stays as the reader left it
 function select(n, scroll, open = true) {
   const prev = S.sel; S.sel = n; if (open) S.panelOpen = true; save();
   [prev, n].forEach(x => { const el = document.getElementById("q" + x); if (el) el.classList.toggle("sel", x === n); });
   renderBar(); renderPanel();
   if (scroll) { const el = document.getElementById("q" + n); if (el) el.scrollIntoView({behavior: "smooth", block: "center"}); }
 }
-// one click on a card opens it in the side panel; a double click only copies, so wait a moment to see which it is
+// a click on a card marks it and never opens the side panel; only the panel button does
+// with the panel already open, wait a moment: a double click copies and leaves the panel on its question
 let cardT = 0, firstClick = null;
-function cardClick(n, clicks, open = true) {
+function cardClick(n, clicks) {
   if (clicks > 1) return;
-  if (!clicks) return select(n, false, open);
-  firstClick = {n, sel: S.sel, open: S.panelOpen, shown: false};
-  cardT = setTimeout(() => { firstClick.shown = true; select(n, false, open); }, 300);
-}
-// a slow double click: put the panel back as it was before the first click
-function undoCardClick() {
-  const f = firstClick; firstClick = null;
-  if (!f || !f.shown) return;
-  S.sel = f.sel; S.panelOpen = f.open; save();
-  document.querySelectorAll(".card").forEach(c => c.classList.toggle("sel", +c.dataset.n === S.sel));
-  renderBar(); renderPanel();
+  if (!clicks || !S.panelOpen) return select(n, false, false);
+  firstClick = {n, sel: S.sel};
+  cardT = setTimeout(() => select(n, false, false), 300);
 }
 function grade(n) {
   const q = byN[n], s = st(n);
@@ -1184,11 +1178,10 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, .card");
   clearTimeout(cardT);
   if (e.detail < 2) firstClick = null;
-  else if (firstClick && firstClick.shown) return; // the cards moved when the panel opened: this click belongs to the first card
   if (!t) return;
   if (t.matches(".opt[data-l]")) {
     const n = +t.dataset.n, q = byN[n], s = st(n), l = t.dataset.l;
-    if (s.done || s.revealed) { if (S.sel !== n || e.detail > 1) cardClick(n, e.detail, false); return; }
+    if (s.done || s.revealed) { if (S.sel !== n || e.detail > 1) cardClick(n, e.detail); return; }
     if (S.sel !== n) select(n, false, false);
     if (need(q) === 1) { s.picked = [l]; grade(n); return; }
     s.picked = s.picked.includes(l) ? s.picked.filter(x => x !== l) : (s.picked.length < need(q) ? [...s.picked, l] : s.picked);
@@ -1213,7 +1206,7 @@ document.addEventListener("click", e => {
   if (t.id === "simple" || t.id === "sexit") return setSimple(!S.simple);
   if (t.id === "tight") return setTight(!S.tight);
   if (t.id === "ssize") return sizePop(!document.getElementById("spop").classList.contains("open"));
-  if (t.id === "ptoggle") { S.panelOpen = !S.panelOpen; save(); return renderBar(); }
+  if (t.id === "ptoggle" || t.id === "spanel") { S.panelOpen = !S.panelOpen; save(); return renderBar(); }
   if (t.id === "reset") { if (confirm("Start over? This clears all your answers, stars and wrong counts.")) { S.mastered = {}; S.wrong = {}; S.answers = {}; for (const n in session) delete session[n]; save(); renderAll(); } return; }
   if (t.classList.contains("card")) cardClick(+t.dataset.n, e.detail);
 });
@@ -1320,9 +1313,9 @@ function copyFeedback(n, ok) {
 }
 document.addEventListener("dblclick", e => {
   const card = e.target.closest && e.target.closest(".card");
-  if (!card && !firstClick) return;
-  const q = byN[firstClick ? firstClick.n : card.dataset.n]; if (!q) return;
-  undoCardClick();
+  if (!card) return;
+  const q = byN[card.dataset.n]; if (!q) return;
+  if (firstClick && S.sel !== firstClick.sel) select(firstClick.sel, false, false);
   const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
   copyText(qPlain(q)).then(ok => copyFeedback(q.n, ok), () => copyFeedback(q.n, false));
 });

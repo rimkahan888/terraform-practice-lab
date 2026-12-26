@@ -24,7 +24,7 @@ An interactive, zero-dependency study and terminal-simulation dashboard for the 
 - **Explain & Simulate Tabs:** Switch seamlessly (`E` / `S` or arrow keys) between a one-picture explanation (upstream, this step, downstream) and a simulated CLI run you can play.
 - **Tight Cards:** Cards sit close together with no gaps, for about half the scrolling. Answered cards turn amber (lighter if you got it wrong) and stay that way until you press Reset. Switch it off in the toolbar for the original taped cards.
 - **Practice & Simple Mode:** Hide answers until you pick (with a *Reveal* button), double-click any card to copy the question as plain text, or press `M` for distraction-free Simple Mode.
-- **Responsive Split Layout:** Half-width side panel on wide screens, half-height bottom sheet on mobile that grows once the answer is showing, with smooth persisted zoom sliders.
+- **Responsive Split Layout:** Half-width side panel on wide screens, half-height bottom sheet on mobile that grows once the answer is showing, with smooth persisted zoom sliders. It opens only from its toolbar button, never by clicking a card.
 - **Zero Dependencies & Safe:** Pure static HTML/CSS/JS with zero API keys, zero backend, and zero build step.
 
 ---
