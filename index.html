@@ -817,14 +817,14 @@ function theadHTML(q) {
   return `<div class="thead"><span class="qn">${q.n}</span><span class="tn">${esc(TSHORT[q.topic] || TOPICS[q.topic])}</span>${S.mastered[q.n] && !s.done ? `<span class="badge m" title="Mastered">${icon("star")}</span>` : ""}${w && !(s.done && !s.ok) ? `<span class="badge w" title="Times wrong">${icon("x")}${w}</span>` : ""}${end}</div>`;
 }
 function cardHTML(q, idx) {
-  if (S.tight) return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}${st(q.n).done ? st(q.n).ok ? " answered" : " answered missed" : ""}" id="q${q.n}" data-n="${q.n}">
+  if (S.tight) return `<article class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}${st(q.n).done ? st(q.n).ok ? " answered" : " answered missed" : ""}" id="q${q.n}" data-n="${q.n}">
     ${theadHTML(q)}
     <p class="qtext">${keep(esc(q.q))}</p>
     ${q.ex ? codeBox(q.ex, null, "ex") : ""}
     <ol class="opts">${q.opts.map((_, i) => optHTML(q, i, "card")).join("")}</ol>
   </article>`;
   const tilt = ((q.n * 37) % 9 - 4) * 0.25, tape = ((q.n * 13) % 11 - 5);
-  return `<article title="Double-click to copy this question" class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}" id="q${q.n}" data-n="${q.n}" style="--tilt:${tilt}deg;--tape:${tape}deg;--tapec:${TAPES[q.n % 4]}">
+  return `<article class="card${S.sel === q.n ? " sel" : ""}${S.mastered[q.n] ? " mastered" : ""}" id="q${q.n}" data-n="${q.n}" style="--tilt:${tilt}deg;--tape:${tape}deg;--tapec:${TAPES[q.n % 4]}">
     <div class="chead">${headHTML(q)}</div>
     <p class="qtext">${esc(q.q)}</p>
     ${q.ex ? codeBox(q.ex, null, "ex") : ""}
@@ -1156,6 +1156,22 @@ function select(n, scroll, open = true) {
   renderBar(); renderPanel();
   if (scroll) { const el = document.getElementById("q" + n); if (el) el.scrollIntoView({behavior: "smooth", block: "center"}); }
 }
+// one click on a card opens it in the side panel; a double click only copies, so wait a moment to see which it is
+let cardT = 0, firstClick = null;
+function cardClick(n, clicks, open = true) {
+  if (clicks > 1) return;
+  if (!clicks) return select(n, false, open);
+  firstClick = {n, sel: S.sel, open: S.panelOpen, shown: false};
+  cardT = setTimeout(() => { firstClick.shown = true; select(n, false, open); }, 300);
+}
+// a slow double click: put the panel back as it was before the first click
+function undoCardClick() {
+  const f = firstClick; firstClick = null;
+  if (!f || !f.shown) return;
+  S.sel = f.sel; S.panelOpen = f.open; save();
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("sel", +c.dataset.n === S.sel));
+  renderBar(); renderPanel();
+}
 function grade(n) {
   const q = byN[n], s = st(n);
   s.done = true;
@@ -1166,10 +1182,13 @@ function grade(n) {
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("button, .card");
+  clearTimeout(cardT);
+  if (e.detail < 2) firstClick = null;
+  else if (firstClick && firstClick.shown) return; // the cards moved when the panel opened: this click belongs to the first card
   if (!t) return;
   if (t.matches(".opt[data-l]")) {
     const n = +t.dataset.n, q = byN[n], s = st(n), l = t.dataset.l;
-    if (s.done || s.revealed) { if (S.sel !== n) select(n, false, false); return; }
+    if (s.done || s.revealed) { if (S.sel !== n || e.detail > 1) cardClick(n, e.detail, false); return; }
     if (S.sel !== n) select(n, false, false);
     if (need(q) === 1) { s.picked = [l]; grade(n); return; }
     s.picked = s.picked.includes(l) ? s.picked.filter(x => x !== l) : (s.picked.length < need(q) ? [...s.picked, l] : s.picked);
@@ -1196,7 +1215,7 @@ document.addEventListener("click", e => {
   if (t.id === "ssize") return sizePop(!document.getElementById("spop").classList.contains("open"));
   if (t.id === "ptoggle") { S.panelOpen = !S.panelOpen; save(); return renderBar(); }
   if (t.id === "reset") { if (confirm("Start over? This clears all your answers, stars and wrong counts.")) { S.mastered = {}; S.wrong = {}; S.answers = {}; for (const n in session) delete session[n]; save(); renderAll(); } return; }
-  if (t.classList.contains("card")) select(+t.dataset.n);
+  if (t.classList.contains("card")) cardClick(+t.dataset.n, e.detail);
 });
 function sizePop(open) {
   const pop = document.getElementById("spop"), b = document.getElementById("ssize");
@@ -1301,8 +1320,9 @@ function copyFeedback(n, ok) {
 }
 document.addEventListener("dblclick", e => {
   const card = e.target.closest && e.target.closest(".card");
-  if (!card) return;
-  const q = byN[card.dataset.n]; if (!q) return;
+  if (!card && !firstClick) return;
+  const q = byN[firstClick ? firstClick.n : card.dataset.n]; if (!q) return;
+  undoCardClick();
   const sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
   copyText(qPlain(q)).then(ok => copyFeedback(q.n, ok), () => copyFeedback(q.n, false));
 });
